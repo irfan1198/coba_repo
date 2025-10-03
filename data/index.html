@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Control Panel</title>
+<style>
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(120deg, #e0eafc 0%, #cfdef3 100%);
+    margin: 0; padding: 0;
+}
+.container {
+    max-width: 500px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 32px 28px 24px 28px;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(60, 60, 120, 0.12);
+}
+h2 {
+    text-align: center;
+    color: #2d3a4b;
+    margin-bottom: 32px;
+    letter-spacing: 1px;
+}
+.toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    justify-content: center;
+}
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #b7cbe3;
+    transition: .3s;
+    border-radius: 24px;
+}
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(60,60,120,0.10);
+}
+.switch input:checked + .slider {
+    background-color: #4a90e2;
+}
+.switch input:checked + .slider:before {
+    transform: translateX(20px);
+}
+.status-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-left: 6px;
+    background: #b7cbe3;
+    vertical-align: middle;
+    transition: background 0.3s;
+}
+.status-updated { background: #4caf50; }
+.status-pending { background: #ff9800; }
+.status-error   { background: #f44336; }
+.mode-opsi {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+.opsi-btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(90deg, #4a90e2 0%, #357ab7 100%);
+    color: #fff;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(60, 60, 120, 0.08);
+    transition: background 0.15s, transform 0.12s;
+}
+.opsi-btn:active {
+    background: linear-gradient(90deg, #357ab7 0%, #4a90e2 100%);
+    transform: scale(0.97);
+}
+.dpad-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 24px 0;
+}
+.dpad-row {
+    display: flex;
+    justify-content: center;
+}
+.dpad-btn, .dpad-center {
+    width: 48px; height: 48px;
+    margin: 4px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(90deg, #4a90e2 0%, #357ab7 100%);
+    color: #fff;
+    font-size: 1.2em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(60, 60, 120, 0.08);
+    transition: background 0.15s, transform 0.12s;
+}
+.dpad-center {
+    border-radius: 50%;
+    background: #b7cbe3;
+    color: #2d3a4b;
+    font-size: 1.1em;
+}
+.dpad-btn:active, .dpad-center:active {
+    background: #357ab7;
+    color: #fff;
+}
+.single-btn {
+    display: flex;
+    justify-content: center;
+    margin: 24px 0;
+}
+.single-btn button {
+    padding: 12px 32px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(90deg, #4caf50 0%, #357ab7 100%);
+    color: #fff;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(60, 60, 120, 0.08);
+    transition: background 0.15s, transform 0.12s;
+}
+.single-btn button:active {
+    background: linear-gradient(90deg, #357ab7 0%, #4caf50 100%);
+    transform: scale(0.97);
+}
+.kalibrasi-panel {
+    margin: 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+.kalibrasi-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+.kalibrasi-btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    background: linear-gradient(90deg, #ff9800 0%, #f44336 100%);
+    color: #fff;
+    font-size: 1em;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(60, 60, 120, 0.08);
+    transition: background 0.15s, transform 0.12s;
+}
+.kalibrasi-btn:active {
+    background: linear-gradient(90deg, #f44336 0%, #ff9800 100%);
+    transform: scale(0.97);
+}
+select {
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid #b7cbe3;
+    font-size: 1em;
+    background: #f7fbff;
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h2>Control Panel</h2>
+    <!-- Toggle Aman/Bahaya -->
+    <div class="toggle-row">
+        <label class="switch">
+            <input type="checkbox" id="toggle-aman" onchange="setModeAman()">
+            <span class="slider"></span>
+        </label>
+        <span id="label-aman">Mode Aman</span>
+        <span id="status-aman" class="status-indicator"></span>
+    </div>
+    <!-- Opsi Mode (hanya muncul jika aman) -->
+    <div id="opsi-mode" class="mode-opsi" style="display:none;">
+        <button class="opsi-btn" onclick="setOpsi('operasi')" id="btn-opsi-operasi">Operasi</button>
+        <button class="opsi-btn" onclick="setOpsi('kalibrasi')" id="btn-opsi-kalibrasi">Kalibrasi</button>
+    </div>
+    <!-- Panel Operasi -->
+    <div id="panel-operasi" style="display:none;">
+        <div class="dpad-container">
+            <div class="dpad-row">
+                <button class="dpad-btn"
+                    onmousedown="dpadPress('up')" onmouseup="dpadRelease('up')" 
+                    onmouseleave="dpadRelease('up')" 
+                    ontouchstart="dpadPress('up')" ontouchend="dpadRelease('up')">
+                    &#8593; <span id="status-dpad-up" class="status-indicator"></span>
+                </button>
+            </div>
+            <div class="dpad-row">
+                <button class="dpad-btn"
+                    onmousedown="dpadPress('left')" onmouseup="dpadRelease('left')" 
+                    onmouseleave="dpadRelease('left')" 
+                    ontouchstart="dpadPress('left')" ontouchend="dpadRelease('left')">
+                    &#8592; <span id="status-dpad-left" class="status-indicator"></span>
+                </button>
+                <!-- DIUBAH: Event handler diganti menjadi onclick untuk aksi sekali tekan -->
+                <button class="dpad-center" onclick="btnOkClick()">
+                    OK <span id="status-dpad-center" class="status-indicator"></span>
+                </button>
+                <button class="dpad-btn"
+                    onmousedown="dpadPress('right')" onmouseup="dpadRelease('right')" 
+                    onmouseleave="dpadRelease('right')" 
+                    ontouchstart="dpadPress('right')" ontouchend="dpadRelease('right')">
+                    &#8594; <span id="status-dpad-right" class="status-indicator"></span>
+                </button>
+            </div>
+            <div class="dpad-row">
+                <button class="dpad-btn"
+                    onmousedown="dpadPress('down')" onmouseup="dpadRelease('down')" 
+                    onmouseleave="dpadRelease('down')" 
+                    ontouchstart="dpadPress('down')" ontouchend="dpadRelease('down')">
+                    &#8595; <span id="status-dpad-down" class="status-indicator"></span>
+                </button>
+            </div>
+        </div>
+        <div class="single-btn">
+            <button onclick="btnOperasi()">Tombol Operasi <span id="status-btn-operasi" class="status-indicator"></span></button>
+        </div>
+    </div>
+    <!-- Panel Kalibrasi -->
+    <div id="panel-kalibrasi" class="kalibrasi-panel" style="display:none;">
+        <div class="kalibrasi-row">
+            <label for="kalibrasi-slider" style="font-weight:bold;">Posisi Servo:</label>
+            <input type="range" id="kalibrasi-slider" min="0" max="180" value="90" oninput="updateKalibrasiSlider()" style="width:160px;">
+            <span id="kalibrasi-slider-value" style="min-width:32px;display:inline-block;">90</span>
+        </div>
+        <div class="kalibrasi-row">
+            <select id="servo-select">
+                <option value="1">Servo 1</option>
+                <option value="2">Servo 2</option>
+                <option value="3">Servo 3</option>
+                <option value="4">Servo 4</option>
+            </select>
+            <button class="kalibrasi-btn" onclick="setMin()">Set Min <span id="status-set-min" class="status-indicator"></span></button>
+            <button class="kalibrasi-btn" onclick="setMax()">Set Max <span id="status-set-max" class="status-indicator"></span></button>
+        </div>
+    </div>
+</div>
+<script>
+let modeAman = false;
+let opsi = null;
+let lastStatus = {};
+
+function setStatus(id, status) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 'status-indicator';
+    if (status === 'updated') el.classList.add('status-updated');
+    else if (status === 'pending') el.classList.add('status-pending');
+    else if (status === 'error') el.classList.add('status-error');
+}
+
+// Toggle Aman/Bahaya
+function setModeAman() {
+    modeAman = document.getElementById('toggle-aman').checked;
+    // Kirim ke ESP
+    setStatus('status-aman', 'pending');
+    fetch(`/update?mode_aman=${modeAman ? 1 : 0}`)
+        .then(r => r.ok ? setStatus('status-aman', 'pending') : setStatus('status-aman', 'error'))
+        .catch(() => setStatus('status-aman', 'error'));
+    // Tampilkan opsi jika aman
+    document.getElementById('opsi-mode').style.display = modeAman ? '' : 'none';
+    document.getElementById('panel-operasi').style.display = 'none';
+    document.getElementById('panel-kalibrasi').style.display = 'none';
+    opsi = null;
+}
+
+// Pilih Opsi Operasi/Kalibrasi
+function setOpsi(val) {
+    opsi = val; // Set variabel lokal untuk mengelola tampilan UI
+    fetch(`/trigger?opsi=${val}`);
+
+    // Logika untuk menampilkan/menyembunyikan panel bisa tetap di sini
+    if (document.getElementById('toggle-aman').checked) {
+        document.getElementById('panel-operasi').style.display = (val === 'operasi') ? '' : 'none';
+        document.getElementById('panel-kalibrasi').style.display = (val === 'kalibrasi') ? '' : 'none';
+    }
+}
+
+// OPERASI
+function btnOperasi() {
+    setStatus('status-btn-operasi', 'pending');
+    fetch(`/trigger?btn_operasi=1`)
+        .then(r => r.ok ? setStatus('status-btn-operasi', 'pending') : setStatus('status-btn-operasi', 'error'))
+        .catch(() => setStatus('status-btn-operasi', 'error'));
+}
+
+// FUNGSI BARU: Untuk menangani klik tunggal pada tombol OK di D-Pad
+function btnOkClick() {
+    setStatus('status-dpad-center', 'pending');
+    fetch(`/trigger?dpad_center=1`)
+        .then(r => r.ok ? setStatus('status-dpad-center', 'pending') : setStatus('status-dpad-center', 'error'))
+        .catch(() => setStatus('status-dpad-center', 'error'));
+}
+
+// KALIBRASI
+function kalibrasiArrow(dir) {
+    const servo = document.getElementById('servo-select').value;
+    setStatus('status-kalibrasi-'+dir, 'pending');
+    fetch(`/trigger?kalibrasi_arrow=${dir}&servo=${servo}`)
+        .then(r => r.ok ? setStatus('status-kalibrasi-'+dir, 'pending') : setStatus('status-kalibrasi-'+dir, 'error'))
+        .catch(() => setStatus('status-kalibrasi-'+dir, 'error'));
+}
+function setMin() {
+    const servo = document.getElementById('servo-select').value;
+    setStatus('status-set-min', 'pending');
+    fetch(`/trigger?set_min=1&servo=${servo}`)
+        .then(r => r.ok ? setStatus('status-set-min', 'pending') : setStatus('status-set-min', 'error'))
+        .catch(() => setStatus('status-set-min', 'error'));
+}
+function setMax() {
+    const servo = document.getElementById('servo-select').value;
+    setStatus('status-set-max', 'pending');
+    fetch(`/trigger?set_max=1&servo=${servo}`)
+        .then(r => r.ok ? setStatus('status-set-max', 'pending') : setStatus('status-set-max', 'error'))
+        .catch(() => setStatus('status-set-max', 'error'));
+}
+
+function updateKalibrasiSlider() {
+    const val = document.getElementById('kalibrasi-slider').value;
+    document.getElementById('kalibrasi-slider-value').textContent = val;
+    const servo = document.getElementById('servo-select').value;
+    // Kirim posisi slider ke ESP
+    fetch(`/trigger?kalibrasi_slider=${val}&servo=${servo}`);
+}
+
+// D-Pad Continuous
+function dpadPress(dir) {
+    // Tombol 'center' tidak lagi menggunakan fungsi ini
+    fetch(`/trigger?dpad_${dir}=1`);
+}
+function dpadRelease(dir) {
+    // Tombol 'center' tidak lagi menggunakan fungsi ini
+    fetch(`/trigger?dpad_${dir}=0`);
+}
+
+// Polling status dari ESP
+function pollStatus() {
+    fetch('/status')
+        .then(r => r.json())
+        .then(data => {
+            // Mode Aman/Bahaya
+            document.getElementById('toggle-aman').checked = !!data['mode_aman'];
+            setStatus('status-aman', data['mode_aman'] == 1 ? 'updated' : 'pending');
+            // Opsi
+            if (data['mode_aman'] == 1) {
+                document.getElementById('opsi-mode').style.display = '';
+                // Panel sesuai opsi terakhir
+                if (opsi === 'operasi') document.getElementById('panel-operasi').style.display = '';
+                else document.getElementById('panel-operasi').style.display = 'none';
+                if (opsi === 'kalibrasi') document.getElementById('panel-kalibrasi').style.display = '';
+                else document.getElementById('panel-kalibrasi').style.display = 'none';
+            } else {
+                document.getElementById('opsi-mode').style.display = 'none';
+                document.getElementById('panel-operasi').style.display = 'none';
+                document.getElementById('panel-kalibrasi').style.display = 'none';
+            }
+            // Status D-Pad
+            ['up','down','left','right','center'].forEach(dir => {
+                setStatus('status-dpad-'+dir, data['dpad_'+dir] == 1 ? 'updated' : 'pending');
+            });
+            // Tombol Operasi
+            setStatus('status-btn-operasi', data['btn_operasi'] == 1 ? 'updated' : 'pending');
+            // Kalibrasi
+            setStatus('status-kalibrasi-up', data['kalibrasi_up'] == 1 ? 'updated' : 'pending');
+            setStatus('status-kalibrasi-down', data['kalibrasi_down'] == 1 ? 'updated' : 'pending');
+            setStatus('status-set-min', data['set_min'] == 1 ? 'updated' : 'pending');
+            setStatus('status-set-max', data['set_max'] == 1 ? 'updated' : 'pending');
+        })
+        .catch(() => {
+            setStatus('status-aman', 'error');
+            ['up','down','left','right','center'].forEach(dir => setStatus('status-dpad-'+dir, 'error'));
+            setStatus('status-btn-operasi', 'error');
+            setStatus('status-kalibrasi-up', 'error');
+            setStatus('status-kalibrasi-down', 'error');
+            setStatus('status-set-min', 'error');
+            setStatus('status-set-max', 'error');
+        });
+}
+setInterval(pollStatus, 2000);
+window.onload = pollStatus;
+</script>
+</body>
+</html>
